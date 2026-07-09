@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'ADL - Car Detailing',
-  description: 'Professional car detailing services',
+  title: 'ADL - Professional Car Detailing',
+  description: 'Premium car detailing services with M-Pesa payment integration',
 };
 
 export default function RootLayout({
@@ -15,6 +16,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="bg-white text-secondary">
         {children}
+        <Footer />
       </body>
     </html>
   );
