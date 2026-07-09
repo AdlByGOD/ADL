@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  phone     String     @unique
+  password  String
+  firstName String
+  lastName  String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  bookings  Booking[]
+  reviews   Review[]
+}
+
+model Service {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  description String
+  price       Float
+  duration    Int        // in minutes
+  image       String
+  beforeImage String?
+  afterImage  String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  bookings    Booking[]
+}
+
+model Booking {
+  id                String     @id @default(cuid())
+  userId            String
+  user              User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceId         String
+  service           Service    @relation(fields: [serviceId], references: [id])
+  bookingDate       DateTime
+  status            String     @default("pending") // pending, confirmed, completed, cancelled
+  paymentStatus     String     @default("unpaid") // unpaid, paid, failed
+  amount            Float
+  mpesaTransactionId String?
+  notes             String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  payment           Payment?
+}
+
+model Payment {
+  id                String     @id @default(cuid())
+  bookingId         String     @unique
+  booking           Booking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  amount            Float
+  mpesaReceiptNumber String?
+  transactionStatus String     @default("pending") // pending, success, failed
+  phoneNumber       String
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+}
+
+model Review {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int        // 1-5 stars
+  comment   String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
